@@ -1,6 +1,13 @@
 <?xml version="1.0" ?>
 <sdf version="1.6">
   <world name="wamv_mpc">
+    <!--Physics definition to reduce computation suage:-->
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+
     <plugin filename="gz-sim-physics-system"
             name="gz::sim::systems::Physics">
     </plugin>
@@ -36,6 +43,11 @@
       <background>0.8 0.8 0.8</background>
       <sky></sky>
     </scene>
+
+    <atmosphere type="adiabatic">
+      <temperature>200</temperature>
+      <temperature_gradient>0.0</temperature_gradient>
+    </atmosphere>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
@@ -166,6 +178,65 @@
   </model> -->
 
 
+
+  <!--Thermal camera test target -->
+  <model name="thermal_test_box">
+    <static>true</static>
+    <pose>55 50 14.3 0 0 0</pose>
+    <link name="thermal_test_box_link">
+      <collision name="collision">
+        <geometry>
+          <box>
+            <size>1 1 1</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <visual name="thermal_test_box_visual">
+        <geometry>
+          <box>
+            <size>1 1 1</size>
+          </box>
+        </geometry>
+
+        <material>
+          <ambient>0.05 0.05 0.05 1</ambient>
+          <diffuse>0.05 0.05 0.05 1</diffuse>
+        </material>
+
+        <plugin filename="thermal_blinker_system" name="wamv_2d_estimation::ThermalBlinkerSystem">
+          <frequency_hz>2.0</frequency_hz>
+          <duty_cycle>0.5</duty_cycle>
+          <hot_temperature_k>345.0</hot_temperature_k>
+          <warm_temperature_k>200.0</warm_temperature_k>
+        </plugin>
+      </visual>
+    </link>
+  </model>
+
+
+
+  <!-- UWB range sensor simulator to simulate the UWB distance between the UAV and USV-->
+  <plugin filename="wamv_uwb_system" name="wamv_2d_estimation::UwbRangeSystem">
+    <!-- UAV UWB tag. -->
+    <tag_model>x500_mpc_0</tag_model>
+    <tag_link>uwb_tag_1</tag_link>
+
+    <!-- WAM-V UWB anchor. -->
+    <anchor_model>wam-v</anchor_model>
+    <anchor_link>uwb_anchor_1</anchor_link>
+
+    <!-- Measurement rate and initial sensor model. -->
+    <update_rate_hz>10.0</update_rate_hz>
+    <noise_stddev_m>0.10</noise_stddev_m>
+    <bias_m>0.02</bias_m>
+    <dropout_probability>0.01</dropout_probability>
+    <random_seed>1</random_seed>
+
+    <!-- Gazebo Transport topics. -->
+    <measurement_topic>/uwb/range_m</measurement_topic>
+    <ground_truth_topic>/uwb/range_ground_truth_m</ground_truth_topic>
+  </plugin>
 
   </world>
 </sdf>

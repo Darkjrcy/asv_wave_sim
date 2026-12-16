@@ -628,6 +628,35 @@
     </joint>
 
 
+    <!--Anchor link for the UWB sensor-->
+    <link name="uwb_anchor_1">
+      <pose relative_to="base_link">0 0 1.35 0 0 0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>0.00001</ixx>
+          <iyy>0.00001</iyy>
+          <izz>0.00001</izz>
+        </inertia>
+      </inertial>
+      <visual name="uwb_anchor_visual">
+        <geometry>
+          <sphere>
+            <radius>0.03</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>1 0 0 1</ambient>
+          <diffuse>1 0 0 1</diffuse>
+          <emissive>0.2 0 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+    <joint name="uwb_anchor_1_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>uwb_anchor_1</child>
+    </joint>
+
 
   </model>
 </sdf>
